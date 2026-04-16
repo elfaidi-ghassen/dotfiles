@@ -1,4 +1,3 @@
-alias opend="explorer.exe ."
 force_color_prompt=yes
 #export PATH="$HOME/.rbenv/bin:$PATH"
 #eval "$(rbenv init -)"
@@ -45,15 +44,42 @@ case "$TERM" in
     xterm-color) color_prompt=yes;;
 esac
 
-# Custom prompt
+# Git prompt function - shows untracked and modified files
+git_prompt() {
+    local branch untracked modified
+    
+    if git rev-parse --git-dir >/dev/null 2>&1; then
+        branch=$(git branch --show-current 2>/dev/null)
+        if [ -n "$branch" ]; then
+            # Count untracked files
+            untracked=$(git ls-files --others --exclude-standard | wc -l)
+            
+            # Count modified files (tracked but changed)
+            modified=$(git diff --name-only | wc -l)
+            
+            # Build status string
+            if [ "$untracked" -gt 0 ] || [ "$modified" -gt 0 ]; then
+                status=""
+                [ "$untracked" -gt 0 ] && status+=" +$untracked"
+                [ "$modified" -gt 0 ] && status+=" ~$modified"
+                echo -n " ${branch}${status}"
+            else
+                echo -n " ${branch}"
+            fi
+        fi
+    fi
+}
+
+# Custom prompt colors
 RESET="\[\033[0m\]"
 BOLD="\[\033[1m\]"
 GREEN="\[\033[38;5;82m\]"
 YELLOW="\[\033[38;5;226m\]"
 BLUE="\[\033[38;5;39m\]"
+RED="\[\033[0;31m\]"
 
-PS1="${BOLD}${GREEN}\u${RESET}:${YELLOW}\w${RESET}\n${BLUE}❯${RESET} "
-
+# The prompt - shows user:path on first line, git status on same line, then arrow
+PS1="${BOLD}${GREEN}\u${RESET}:${YELLOW}\w${RESET}\$(git_prompt)\n${BLUE}❯${RESET} "
 
 # uncomment for a colored prompt, if the terminal has the capability; turned
 # off by default to not distract the user: the focus in a terminal window
@@ -62,12 +88,12 @@ PS1="${BOLD}${GREEN}\u${RESET}:${YELLOW}\w${RESET}\n${BLUE}❯${RESET} "
 
 if [ -n "$force_color_prompt" ]; then
     if [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null; then
-	# We have color support; assume it's compliant with Ecma-48
-	# (ISO/IEC-6429). (Lack of such support is extremely rare, and such
-	# a case would tend to support setf rather than setaf.)
-	color_prompt=yes
+    # We have color support; assume it's compliant with Ecma-48
+    # (ISO/IEC-6429). (Lack of such support is extremely rare, and such
+    # a case would tend to support setf rather than setaf.)
+    color_prompt=yes
     else
-	color_prompt=
+    color_prompt=
     fi
 fi
 
@@ -121,9 +147,18 @@ export PATH="$JAVA_HOME/bin:$PATH"
 #######
 #######
 
-alias opend="explorer.exe ."
 alias wcode='cmd.exe /c code "$(wslpath -w .)"'
 mkcd() {
   mkdir -p "$1"
   cd "$1"
 }
+
+opend() {
+  if [ -z "$1" ]; then
+    explorer.exe .
+  else
+    explorer.exe /select,$(wslpath -w "$1")
+  fi
+}
+
+alias gs="git status"

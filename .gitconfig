@@ -1,0 +1,13 @@
+[user]
+	email = elfaidighassen@gmail.com
+	name = Ghassen Faidi
+[core]
+	pager = less -F -X
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+[alias]
+	st = status
+	loga = log --oneline --graph --all
